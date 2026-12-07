@@ -12,6 +12,9 @@ function Legend() {
           </li>
         ))}
       </ul>
+      <p className="mt-2 max-w-36 border-t border-slate-200 pt-2 text-[11px] leading-snug text-slate-500">
+        Routes show weather when the truck arrives. The heatmap shows the slider time.
+      </p>
     </div>
   )
 }

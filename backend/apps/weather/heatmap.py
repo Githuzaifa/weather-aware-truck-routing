@@ -4,6 +4,7 @@ from .service import load_forecasts
 
 GRID_STEP = 0.5
 HOURS = 48
+MAX_CELLS = 180
 
 
 def corridor_cells(anchors, step=GRID_STEP):
@@ -16,10 +17,19 @@ def corridor_cells(anchors, step=GRID_STEP):
     return [(row * step, col * step) for row, col in sorted(cells)]
 
 
+def fit_corridor(anchors):
+    step = GRID_STEP
+    cells = corridor_cells(anchors, step)
+    while len(cells) > MAX_CELLS:
+        step = round(step * 1.25, 3)
+        cells = corridor_cells(anchors, step)
+    return cells, step
+
+
 def build_heatmap(anchors, base_time, intensity_of):
-    cells = corridor_cells(anchors)
+    cells, step = fit_corridor(anchors)
     end_time = base_time + timedelta(hours=HOURS)
-    book = load_forecasts(cells, base_time.date(), end_time.date(), step=GRID_STEP)
+    book = load_forecasts(cells, base_time.date(), end_time.date(), step=step)
 
     frames = []
     for hour in range(HOURS + 1):
@@ -31,4 +41,8 @@ def build_heatmap(anchors, base_time, intensity_of):
                 points.append([round(lat, 3), round(lng, 3), intensity])
         frames.append({'hour': hour, 'points': points})
 
-    return {'start_time': base_time.isoformat().replace('+00:00', 'Z'), 'frames': frames}
+    return {
+        'start_time': base_time.isoformat().replace('+00:00', 'Z'),
+        'cell_degrees': step,
+        'frames': frames,
+    }

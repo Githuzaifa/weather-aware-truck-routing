@@ -8,7 +8,7 @@ import HeatmapLayer from '../heatmap/HeatmapLayer'
 
 const US_CENTER = [39.5, -98.35]
 
-function MapView({ trip, selectedRouteId, onSelectRoute, heatmapPoints }) {
+function MapView({ trip, selectedRouteId, onSelectRoute, heatmapPoints, heatmapCellDegrees }) {
   const routes = trip?.routes ?? []
   const selected = routes.find((route) => route.id === selectedRouteId)
   const others = routes.filter((route) => route.id !== selectedRouteId)
@@ -22,7 +22,7 @@ function MapView({ trip, selectedRouteId, onSelectRoute, heatmapPoints }) {
         />
 
         <FitBounds routes={routes} />
-        {heatmapPoints && <HeatmapLayer points={heatmapPoints} />}
+        {heatmapPoints && <HeatmapLayer points={heatmapPoints} cellDegrees={heatmapCellDegrees} />}
 
         <Pane name="routes" style={{ zIndex: 450 }}>
           {others.map((route) => (

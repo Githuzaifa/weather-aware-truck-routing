@@ -1,34 +1,13 @@
-import { useEffect, useRef } from 'react'
-import { useMap } from 'react-leaflet'
-import { HeatLayer } from 'leaflet.heat'
-import { HEAT_GRADIENT } from '../../utils/riskColors'
+import { useMemo } from 'react'
+import { ImageOverlay } from 'react-leaflet'
+import { renderHeatImage } from './renderHeatImage'
 
-function HeatmapLayer({ points }) {
-  const map = useMap()
-  const layerRef = useRef(null)
+function HeatmapLayer({ points, cellDegrees }) {
+  const image = useMemo(() => renderHeatImage(points, cellDegrees), [points, cellDegrees])
 
-  useEffect(() => {
-    const layer = new HeatLayer([], {
-      radius: 34,
-      blur: 26,
-      maxZoom: 9,
-      max: 1,
-      minOpacity: 0.3,
-      gradient: HEAT_GRADIENT,
-    })
-    layer.addTo(map)
-    layerRef.current = layer
-    return () => {
-      map.removeLayer(layer)
-      layerRef.current = null
-    }
-  }, [map])
+  if (!image) return null
 
-  useEffect(() => {
-    layerRef.current?.setLatLngs(points)
-  }, [points])
-
-  return null
+  return <ImageOverlay url={image.url} bounds={image.bounds} opacity={0.6} />
 }
 
 export default HeatmapLayer

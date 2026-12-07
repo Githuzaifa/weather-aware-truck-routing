@@ -3,11 +3,18 @@ from django.core.cache import cache
 from .providers import get_weather_provider
 
 DEFAULT_GRID_STEP = 0.1
+MAX_CELLS = 220
 CACHE_SECONDS = 20 * 60
 
 
 def snap(value, step):
     return round(round(value / step) * step, 4)
+
+
+def fit_step(points, step, max_cells):
+    while len({(snap(lat, step), snap(lng, step)) for lat, lng in points}) > max_cells:
+        step = round(step * 1.25, 3)
+    return step
 
 
 class ForecastBook:
@@ -20,6 +27,7 @@ class ForecastBook:
 
 
 def load_forecasts(points, start_date, end_date, step=DEFAULT_GRID_STEP):
+    step = fit_step(points, step, MAX_CELLS)
     cells = sorted({(snap(lat, step), snap(lng, step)) for lat, lng in points})
     keys = {cell: f'forecast:{cell[0]}:{cell[1]}:{start_date}:{end_date}' for cell in cells}
 

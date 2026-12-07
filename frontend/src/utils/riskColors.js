@@ -8,13 +8,7 @@ export const RISK_STYLES = {
   no_travel: { label: 'No travel', color: '#6b21a8' },
 }
 
-export const HEAT_GRADIENT = {
-  0.15: '#22c55e',
-  0.4: '#eab308',
-  0.6: '#f97316',
-  0.8: '#dc2626',
-  1: '#6b21a8',
-}
+const HEAT_LEVELS = { 0.4: 'moderate', 0.6: 'high', 0.8: 'severe', 1: 'no_travel' }
 
 export function riskColor(level) {
   return RISK_STYLES[level]?.color ?? '#94a3b8'
@@ -22,4 +16,8 @@ export function riskColor(level) {
 
 export function riskLabel(level) {
   return RISK_STYLES[level]?.label ?? 'Unknown'
+}
+
+export function heatColor(intensity) {
+  return riskColor(HEAT_LEVELS[intensity])
 }

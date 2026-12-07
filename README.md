@@ -22,7 +22,7 @@ The driver enters an origin, destination, departure date and time, load weight a
 
 | Part | Tools |
 |---|---|
-| Frontend | React, Vite, Tailwind CSS, Leaflet, react-leaflet, leaflet.heat |
+| Frontend | React, Vite, Tailwind CSS, Leaflet, react-leaflet |
 | Backend | Django, Django REST Framework, django-cors-headers |
 | Data | OSRM (routing), Nominatim (geocoding), Open-Meteo (weather), OpenStreetMap (map tiles) |
 
@@ -163,7 +163,7 @@ Routes are compared in this order, and each criterion only matters if the ones a
 - **Rain and snow:** rain includes showers; snow is snowfall depth in inches per hour.
 - **Forecast hour:** the hour nearest to the arrival time is used.
 - **Three routes:** OSRM often returns only one or two. The app then requests detours through points to either side, and discards near-duplicates and routes more than 60% longer than the first.
-- **Heatmap:** built on a grid of roughly 30 miles around the routes. Intensity is the risk level for the entered load. Slider hour 0 is the current hour, not the departure time.
+- **Heatmap:** built on a grid of roughly 30 miles around the routes. Long trips use a coarser weather grid to stay within the weather service's request limit. Intensity is the risk level for the entered load. Slider hour 0 is the current hour, not the departure time.
 
 ## Deployment
 

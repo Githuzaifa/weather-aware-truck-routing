@@ -42,6 +42,7 @@ function HomePage() {
           selectedRouteId={selectedRouteId}
           onSelectRoute={setPickedRouteId}
           heatmapPoints={heatmapPoints}
+          heatmapCellDegrees={heatmap?.cell_degrees}
         />
         <TimeSlider
           hour={forecastHour}
