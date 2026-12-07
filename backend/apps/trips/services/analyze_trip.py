@@ -1,7 +1,4 @@
-import uuid
 from dataclasses import dataclass
-
-from django.core.cache import cache
 
 from apps.checkpoints.sampler import mile_marks, sample_checkpoints
 from apps.recommendation.ranker import Candidate, rank_routes
@@ -13,12 +10,9 @@ from apps.routing.geometry import cumulative_miles, point_at_mile, simplify, sli
 from apps.routing.providers import get_routing_provider
 from apps.weather.service import load_forecasts
 
-TRIP_CACHE_SECONDS = 30 * 60
+from .build_heatmap import build_trip_heatmap
+
 ANCHOR_SPACING_MILES = 25
-
-
-def trip_cache_key(trip_id):
-    return f'trip:{trip_id}'
 
 
 @dataclass
@@ -132,15 +126,7 @@ def analyze_trip(origin, destination, departure, weight_lbs, spacing_miles):
     )
     by_id = {plan.id: plan for plan in plans}
 
-    trip_id = uuid.uuid4().hex
-    cache.set(
-        trip_cache_key(trip_id),
-        {'anchors': _anchors(plans), 'weight_lbs': weight_lbs},
-        TRIP_CACHE_SECONDS,
-    )
-
     return {
-        'trip_id': trip_id,
         'origin': {'label': start.label, 'lat': round(start.lat, 5), 'lng': round(start.lng, 5)},
         'destination': {'label': end.label, 'lat': round(end.lat, 5), 'lng': round(end.lng, 5)},
         'recommended_route_id': ranked[0].id,
@@ -148,4 +134,5 @@ def analyze_trip(origin, destination, departure, weight_lbs, spacing_miles):
             _serialize(by_id[c.id], *assessed[c.id], scores[c.id], departure)
             for c in ranked
         ],
+        'heatmap': build_trip_heatmap(_anchors(plans), weight_lbs),
     }

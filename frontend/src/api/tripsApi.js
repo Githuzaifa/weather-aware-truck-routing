@@ -13,14 +13,8 @@ async function request(path, options) {
 }
 
 export async function analyzeTrip(payload) {
-
   return request('/api/trips/analyze/', {
     method: 'POST',
     body: JSON.stringify(payload),
   })
-}
-
-export async function fetchHeatmap(tripId) {
-
-  return request(`/api/trips/${tripId}/heatmap/`)
 }

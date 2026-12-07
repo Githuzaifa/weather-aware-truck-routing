@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from apps.routing.geometry import cumulative_miles, haversine_miles, point_at_mile, simplify, slice_between
+from apps.routing.geometry import cumulative_miles, haversine_miles, point_at_mile, remove_spurs, simplify, slice_between
 
 LINE = [(0.0, 0.0), (0.0, 1.0), (0.0, 2.0)]
 
@@ -39,3 +39,12 @@ class GeometryTests(TestCase):
     def test_simplify_keeps_corners(self):
         points = [(0, 0), (0, 1), (1, 1)]
         self.assertEqual(simplify(points), points)
+
+    def test_remove_spurs_cuts_an_out_and_back(self):
+        road = [(0, 0), (0, 0.1), (0, 0.2)]
+        spur = [(0.1, 0.2), (0.2, 0.2), (0.1, 0.2), (0, 0.2)]
+        self.assertEqual(remove_spurs(road + spur + [(0, 0.3)]), road + [(0, 0.3)])
+
+    def test_remove_spurs_leaves_a_clean_path_alone(self):
+        road = [(0, 0), (0, 0.1), (0.1, 0.2), (0.1, 0.3)]
+        self.assertEqual(remove_spurs(road), road)

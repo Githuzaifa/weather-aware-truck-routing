@@ -50,6 +50,3 @@ class AnalyzeApiTests(SimpleTestCase):
             response = self.client.post(self.url, payload(), content_type='application/json')
         self.assertEqual(response.status_code, 502)
 
-    def test_unknown_trip_heatmap_is_a_404(self):
-        response = self.client.get('/api/trips/doesnotexist/heatmap/')
-        self.assertEqual(response.status_code, 404)

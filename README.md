@@ -3,10 +3,8 @@
 A React + Django app that helps a truck driver choose the safest route, based on the weather they will meet along the way, the weight of the load and the travel time.
 
 - **Live app:** _add Vercel URL_
-- **API:** _add Render URL_
+- **API:** _add backend URL_
 - **Walkthrough:** _add Loom URL_
-
-The API is hosted on a free tier that sleeps when idle, so the first search can take about a minute.
 
 ## What it does
 
@@ -68,7 +66,7 @@ source venv/bin/activate
 python manage.py test apps
 ```
 
-The tests cover the risk thresholds and load rules, geometry, checkpoint sampling, route alternatives, ranking and API validation. They do not call any external service.
+The tests cover the risk thresholds and load rules, geometry, checkpoint sampling, route alternatives, ranking, the search pipeline and API validation. They do not call any external service.
 
 ## Project structure
 
@@ -104,13 +102,11 @@ form -> POST /api/trips/analyze/
   fetch forecasts
   classify risk
   score and rank
-<- routes, checkpoints, summaries, recommendation, trip_id
-
-then -> GET /api/trips/<trip_id>/heatmap/
-<- 49 hourly frames of [lat, lng, intensity]
+  build the heatmap
+<- routes, checkpoints, summaries, recommendation, heatmap
 ```
 
-The heatmap loads once per search. Moving the slider only switches frames in the browser, so it makes no further requests.
+The heatmap arrives with the search result. Moving the slider only switches frames in the browser, so it makes no further requests.
 
 ## API
 
@@ -128,13 +124,11 @@ The heatmap loads once per search. Moving the slider only switches frames in the
 
 Validation: departure can be up to 14 days ahead (and no more than 2 hours in the past), weight is 1 to 150,000 lb, and spacing is 10, 25 or 50.
 
-The response holds `trip_id`, `origin`, `destination`, `recommended_route_id` and `routes`, ordered best first. Each route has its distance, duration, arrival time, geometry, colored segments, checkpoints and a risk summary.
+The response holds `origin`, `destination`, `recommended_route_id`, `heatmap` and `routes`, ordered best first. Each route has its distance, duration, arrival time, geometry, colored segments, checkpoints and a risk summary.
+
+`heatmap` holds `start_time` and 49 hourly `frames` of `[lat, lng, intensity]` points. It is `null` if the forecast for it could not be loaded.
 
 Errors come back as `{"detail": "..."}`.
-
-### `GET /api/trips/<trip_id>/heatmap/`
-
-Returns `start_time` and `frames`. A trip is kept for 30 minutes.
 
 ## Risk rules
 
@@ -173,12 +167,12 @@ Routes are compared in this order, and each criterion only matters if the ones a
 
 ## Deployment
 
-**Backend (Render)**, with root directory `backend`:
+Both parts are deployed on Vercel as two projects from this repository.
 
-- Build: `pip install -r requirements.txt`
-- Start: `gunicorn config.wsgi --workers 1 --timeout 120`
+**Backend**, with root directory `backend`:
+
 - Environment: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`
 
-**Frontend (Vercel)**, with root directory `frontend`:
+**Frontend**, with root directory `frontend`:
 
 - Environment: `VITE_API_URL` set to the backend URL

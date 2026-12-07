@@ -17,6 +17,7 @@ function TimeSlider({ hour, onChange, startTime, status, showHeatmap, onToggleHe
             </span>
           )}
           {status === 'loading' && <span className="ml-2 text-slate-500">Loading forecast…</span>}
+          {status === 'unavailable' && <span className="ml-2 text-slate-500">Forecast unavailable</span>}
           {status === 'idle' && <span className="ml-2 text-slate-500">Search a trip to load it</span>}
         </div>
         <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-600">

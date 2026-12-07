@@ -1,8 +1,10 @@
 import math
 
 from .errors import RoutingError
+from .geometry import path_miles, remove_spurs
+from .providers.base import Route
 
-DETOUR_OFFSETS = (0.18, -0.18, 0.32, -0.32)
+DETOUR_OFFSETS = (0.18, -0.18, 0.32, -0.32, 0.1, -0.1, 0.45, -0.45)
 MAX_LENGTH_RATIO = 1.6
 DUPLICATE_SHARE = 0.8
 CELL_DEGREES = 0.05
@@ -27,6 +29,12 @@ def _detour_point(origin, destination, offset):
     return (mid_lat - offset * d_lng, mid_lng + offset * d_lat / squeeze)
 
 
+def _without_spurs(route):
+    points = remove_spurs(route.points)
+    share = path_miles(points) / path_miles(route.points)
+    return Route(points, route.distance_miles * share, route.duration_seconds * share)
+
+
 def find_routes(provider, origin, destination, wanted=3):
     chosen = []
     known = set()
@@ -49,6 +57,6 @@ def find_routes(provider, origin, destination, wanted=3):
         except RoutingError:
             continue
         for route in candidates:
-            consider(route)
+            consider(_without_spurs(route))
 
     return chosen[:wanted]

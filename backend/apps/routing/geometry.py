@@ -2,6 +2,8 @@ import math
 from bisect import bisect_right
 
 EARTH_RADIUS_MILES = 3958.8
+SPUR_CELL_DEGREES = 0.002
+MIN_SPUR_MILES = 1.0
 
 
 def haversine_miles(a, b):
@@ -70,3 +72,36 @@ def simplify(points, tolerance=0.001):
             stack.append((low, farthest))
             stack.append((farthest, high))
     return [point for point, kept in zip(points, keep) if kept]
+
+
+def path_miles(points):
+    return sum(haversine_miles(previous, current) for previous, current in zip(points, points[1:]))
+
+
+def remove_spurs(points):
+    kept, travelled, keys = [], [], []
+    cells = {}
+    for point in points:
+        row, col = round(point[0] / SPUR_CELL_DEGREES), round(point[1] / SPUR_CELL_DEGREES)
+        total = travelled[-1] + haversine_miles(kept[-1], point) if kept else 0.0
+        revisited = [
+            index
+            for d_row in (-1, 0, 1)
+            for d_col in (-1, 0, 1)
+            for index in cells.get((row + d_row, col + d_col), [])
+            if total - travelled[index] > MIN_SPUR_MILES
+        ]
+        if revisited:
+            back_to = min(revisited)
+            while len(kept) > back_to + 1:
+                cells[keys.pop()].pop()
+                kept.pop()
+                travelled.pop()
+            if point == kept[-1]:
+                continue
+            total = travelled[-1] + haversine_miles(kept[-1], point)
+        cells.setdefault((row, col), []).append(len(kept))
+        keys.append((row, col))
+        kept.append(point)
+        travelled.append(total)
+    return kept
