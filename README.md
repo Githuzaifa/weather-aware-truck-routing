@@ -2,9 +2,8 @@
 
 A React + Django app that helps a truck driver choose the safest route, based on the weather they will meet along the way, the weight of the load and the travel time.
 
-- **Live app:** _add Vercel URL_
-- **API:** _add backend URL_
-- **Walkthrough:** _add Loom URL_
+- **Live app:** https://weather-aware-truck-routing-lemon.vercel.app/
+- **Walkthrough:** https://www.loom.com/share/1236b6972e4a44abb8805364cf68cdb2
 
 ## What it does
 
