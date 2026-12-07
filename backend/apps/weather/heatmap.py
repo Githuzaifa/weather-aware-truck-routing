@@ -1,10 +1,11 @@
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 from .service import load_forecasts
 
 GRID_STEP = 0.5
 HOURS = 48
 MAX_CELLS = 180
+FORECAST_DAYS = 16
 
 
 def corridor_cells(anchors, step=GRID_STEP):
@@ -29,7 +30,8 @@ def fit_corridor(anchors):
 def build_heatmap(anchors, base_time, intensity_of):
     cells, step = fit_corridor(anchors)
     end_time = base_time + timedelta(hours=HOURS)
-    book = load_forecasts(cells, base_time.date(), end_time.date(), step=step)
+    last_date = datetime.now(timezone.utc).date() + timedelta(days=FORECAST_DAYS - 1)
+    book = load_forecasts(cells, base_time.date(), min(end_time.date(), last_date), step=step)
 
     frames = []
     for hour in range(HOURS + 1):

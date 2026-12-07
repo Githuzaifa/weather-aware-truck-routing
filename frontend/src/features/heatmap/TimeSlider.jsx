@@ -13,7 +13,7 @@ function TimeSlider({ hour, onChange, startTime, status, showHeatmap, onToggleHe
           <span className="font-semibold text-slate-800">Forecast</span>
           {ready && (
             <span className="ml-2 text-slate-500">
-              {hour === 0 ? 'Now' : `+${hour}h`} · {when}
+              {hour === 0 ? 'Departure' : `Departure +${hour}h`} · {when}
             </span>
           )}
           {status === 'loading' && <span className="ml-2 text-slate-500">Loading forecast…</span>}
@@ -46,7 +46,7 @@ function TimeSlider({ hour, onChange, startTime, status, showHeatmap, onToggleHe
 
       <div className="flex justify-between text-[11px] text-slate-400">
         {TICKS.map((tick) => (
-          <span key={tick}>{tick === 0 ? 'Now' : `+${tick}h`}</span>
+          <span key={tick}>{tick === 0 ? 'Departure' : `+${tick}h`}</span>
         ))}
       </div>
     </div>

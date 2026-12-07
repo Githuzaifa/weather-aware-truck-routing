@@ -134,5 +134,5 @@ def analyze_trip(origin, destination, departure, weight_lbs, spacing_miles):
             _serialize(by_id[c.id], *assessed[c.id], scores[c.id], departure)
             for c in ranked
         ],
-        'heatmap': build_trip_heatmap(_anchors(plans), weight_lbs),
+        'heatmap': build_trip_heatmap(_anchors(plans), departure, weight_lbs),
     }

@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import timezone
 
 from apps.risk.classifier import classify
 from apps.risk.thresholds import RiskLevel
@@ -14,8 +14,8 @@ INTENSITY = {
 }
 
 
-def build_trip_heatmap(anchors, weight_lbs):
-    base_time = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+def build_trip_heatmap(anchors, departure, weight_lbs):
+    base_time = departure.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
 
     def intensity_of(sample):
         level = classify(sample.wind_mph, sample.rain_in_hr, sample.snow_in_hr, weight_lbs)

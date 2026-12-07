@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 from django.test import SimpleTestCase
@@ -31,6 +31,9 @@ class PipelineTests(SimpleTestCase):
         self.assertEqual(result['recommended_route_id'], 'route-1')
         self.assertEqual(result['routes'][0]['summary']['worst_risk'], 'severe')
         self.assertEqual(len(result['heatmap']['frames']), 49)
+        departure = datetime.fromisoformat(result['routes'][0]['departure'].replace('Z', '+00:00'))
+        start = datetime.fromisoformat(result['heatmap']['start_time'].replace('Z', '+00:00'))
+        self.assertEqual(start, departure.replace(minute=0, second=0))
         self.assertEqual(result['heatmap']['frames'][0]['points'][0][2], 0.8)
 
     def test_routes_survive_a_heatmap_failure(self):

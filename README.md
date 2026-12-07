@@ -15,7 +15,7 @@ The driver enters an origin, destination, departure date and time, load weight a
 4. Rates every checkpoint using the risk table and load rules.
 5. Ranks the routes and marks the recommended one.
 6. Draws the routes, colored by risk, with clickable checkpoints and route summaries.
-7. Shows a weather heatmap around the routes with a 0–48 hour forecast slider.
+7. Shows a weather heatmap around the routes with a slider covering the first 48 hours from departure.
 
 ## Tech stack
 
@@ -162,7 +162,7 @@ Routes are compared in this order, and each criterion only matters if the ones a
 - **Rain and snow:** rain includes showers; snow is snowfall depth in inches per hour.
 - **Forecast hour:** the hour nearest to the arrival time is used.
 - **Three routes:** OSRM often returns only one or two. The app then requests detours through points to either side, and discards near-duplicates and routes more than 60% longer than the first.
-- **Heatmap:** built on a grid of roughly 30 miles around the routes. Long trips use a coarser weather grid to stay within the weather service's request limit. Intensity is the risk level for the entered load. Slider hour 0 is the current hour, not the departure time.
+- **Heatmap:** built on a grid of roughly 30 miles around the routes. Long trips use a coarser weather grid to stay within the weather service's request limit. Intensity is the risk level for the entered load. Slider hour 0 is the departure hour.
 
 ## Deployment
 
