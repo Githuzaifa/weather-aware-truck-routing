@@ -1,0 +1,2 @@
+class TripExpiredError(Exception):
+    pass
